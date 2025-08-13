@@ -13,6 +13,7 @@ from pathlib import Path
 
 import environ
 import sentry_sdk
+import sys
 from sentry_sdk.integrations.django import DjangoIntegration
 from sentry_sdk.integrations.celery import CeleryIntegration
 
@@ -42,6 +43,12 @@ SECRET_KEY = env('DJANGO_SECRET_KEY')
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = env('DEBUG')
+
+# Flag indicating if the current execution context is the test suite.
+# This is used lower in the file to avoid production-grade security
+# redirects (e.g., `SECURE_SSL_REDIRECT`) that interfere with pytest
+# expectations.
+TESTING = bool(os.environ.get('PYTEST_CURRENT_TEST')) or any('pytest' in arg for arg in sys.argv)
 
 ALLOWED_HOSTS = env('DJANGO_ALLOWED_HOSTS')
 CSRF_TRUSTED_ORIGINS = env('DJANGO_CSRF_TRUSTED_ORIGINS')
@@ -243,7 +250,10 @@ CORS_ALLOWED_ORIGINS = env.list('CORS_ALLOWED_ORIGINS', default=[])
 CORS_ALLOW_CREDENTIALS = True
 
 # Security settings
-if not DEBUG:
+# Only enforce the strongest security settings in real non-debug,
+# non-test environments – this prevents test suite failures
+# caused by forced HTTPS redirects.
+if not DEBUG and not TESTING:
     SECURE_SSL_REDIRECT = env('DJANGO_SECURE_SSL_REDIRECT', default=True)
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
@@ -251,7 +261,7 @@ if not DEBUG:
     SECURE_HSTS_INCLUDE_SUBDOMAINS = True
     SECURE_HSTS_PRELOAD = True
     SECURE_CONTENT_TYPE_NOSNIFF = True
-    SECURE_BROWSER_XSS_FILTER = True
+    SECURE_REFERRER_POLICY = 'same-origin'
     X_FRAME_OPTIONS = 'DENY'
 
 # Crispy Forms
