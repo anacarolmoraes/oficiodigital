@@ -251,7 +251,9 @@ if not DEBUG:
     SECURE_HSTS_INCLUDE_SUBDOMAINS = True
     SECURE_HSTS_PRELOAD = True
     SECURE_CONTENT_TYPE_NOSNIFF = True
-    SECURE_BROWSER_XSS_FILTER = True
+    # Deprecated in modern browsers; removed as per Django recommendation
+    # SECURE_BROWSER_XSS_FILTER setting has been deprecated and therefore was removed
+    SECURE_REFERRER_POLICY = 'same-origin'
     X_FRAME_OPTIONS = 'DENY'
 
 # Crispy Forms
@@ -328,3 +330,7 @@ AUTHENTICATION_BACKENDS = [
     'axes.backends.AxesStandaloneBackend',
     'django.contrib.auth.backends.ModelBackend',
 ]
+
+# Authentication flow redirects
+LOGIN_REDIRECT_URL = 'messaging:inbox'
+LOGIN_URL = 'accounts:login'
