@@ -1,0 +1,140 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ contact.name|default:"Contato" }}{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+    <div>
+        <h1>{{ contact.name|default:"Contato" }}</h1>
+        <p class="text-muted">Detalhes do contato</p>
+    </div>
+    <div>
+        <div class="btn-group">
+            <a href="{% url 'contacts:update' contact.id %}" class="btn btn-outline-primary">
+                <i class="bi bi-pencil-square me-1"></i>Editar
+            </a>
+            <a href="{% url 'contacts:delete' contact.id %}" class="btn btn-outline-danger">
+                <i class="bi bi-trash me-1"></i>Excluir
+            </a>
+        </div>
+        <a href="{% url 'contacts:list' %}" class="btn btn-outline-secondary ms-2">
+            <i class="bi bi-arrow-left me-1"></i>Voltar para Lista
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-white py-3">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-person-lines-fill me-2"></i>Informações do Contato
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if contact.email %}
+                <div class="row mb-3">
+                    <div class="col-md-4 fw-bold">Email:</div>
+                    <div class="col-md-8">
+                        <i class="bi bi-envelope-fill me-1 text-muted small"></i>
+                        <a href="mailto:{{ contact.email }}" class="text-decoration-none">{{ contact.email }}</a>
+                    </div>
+                </div>
+                {% endif %}
+                
+                {% if contact.phone %}
+                <div class="row mb-3">
+                    <div class="col-md-4 fw-bold">Telefone:</div>
+                    <div class="col-md-8">
+                        <i class="bi bi-phone-fill me-1 text-muted small"></i>
+                        <a href="tel:{{ contact.phone }}" class="text-decoration-none">{{ contact.phone }}</a>
+                    </div>
+                </div>
+                {% endif %}
+                
+                <div class="row mb-3">
+                    <div class="col-md-4 fw-bold">Organização:</div>
+                    <div class="col-md-8">{{ contact.tenant.name }}</div>
+                </div>
+                
+                <div class="row mb-3">
+                    <div class="col-md-4 fw-bold">Criado por:</div>
+                    <div class="col-md-8">{{ contact.created_by.get_full_name }}</div>
+                </div>
+                
+                <div class="row mb-3">
+                    <div class="col-md-4 fw-bold">Criado em:</div>
+                    <div class="col-md-8">{{ contact.created_at|date:"d/m/Y H:i" }}</div>
+                </div>
+                
+                <div class="row mb-3">
+                    <div class="col-md-4 fw-bold">Última atualização:</div>
+                    <div class="col-md-8">{{ contact.updated_at|date:"d/m/Y H:i" }}</div>
+                </div>
+                
+                {% if contact.notes %}
+                <div class="row">
+                    <div class="col-md-4 fw-bold">Observações:</div>
+                    <div class="col-md-8">
+                        <p class="mb-0">{{ contact.notes|linebreaks }}</p>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white py-3">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-send me-2"></i>Enviar Mensagem
+                </h5>
+            </div>
+            <div class="card-body">
+                <p class="text-muted mb-3">Envie uma mensagem certificada para este contato através de um dos canais disponíveis:</p>
+                
+                <div class="d-grid gap-2">
+                    {% if contact.email %}
+                    <a href="{% url 'messaging:send' %}?channel=email&to_email={{ contact.email }}" class="btn btn-outline-primary">
+                        <i class="bi bi-envelope me-1"></i>Enviar Email
+                    </a>
+                    {% endif %}
+                    
+                    {% if contact.phone %}
+                    <a href="{% url 'messaging:send' %}?channel=sms&to_phone={{ contact.phone }}" class="btn btn-outline-info">
+                        <i class="bi bi-chat-dots me-1"></i>Enviar SMS
+                    </a>
+                    
+                    <a href="{% url 'messaging:send' %}?channel=whatsapp&to_phone={{ contact.phone }}" class="btn btn-outline-success">
+                        <i class="bi bi-whatsapp me-1"></i>Enviar WhatsApp
+                    </a>
+                    {% endif %}
+                    
+                    {% if not contact.email and not contact.phone %}
+                    <div class="alert alert-warning mb-0">
+                        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                        Este contato não possui métodos de contato cadastrados.
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <div class="card shadow-sm mt-4">
+            <div class="card-header bg-white py-3">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-clock-history me-2"></i>Histórico de Mensagens
+                </h5>
+            </div>
+            <div class="card-body">
+                <p class="text-center text-muted">
+                    <i class="bi bi-inbox text-muted d-block mb-2" style="font-size: 2rem;"></i>
+                    Histórico de mensagens não disponível nesta versão.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Excluir {{ contact.name|default:"Contato" }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="page-header">
+            <h1>Excluir Contato</h1>
+            <p class="text-muted">Confirme a exclusão do contato</p>
+        </div>
+        
+        <div class="card shadow border-danger">
+            <div class="card-header bg-danger text-white py-3">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i>Atenção
+                </h5>
+            </div>
+            <div class="card-body p-4">
+                <div class="text-center mb-4">
+                    <i class="bi bi-person-x text-danger" style="font-size: 3rem;"></i>
+                </div>
+                
+                <h4 class="text-center mb-3">Você tem certeza que deseja excluir o contato "{{ contact.name|default:contact }}"?</h4>
+                
+                <div class="alert alert-warning">
+                    <p class="mb-2"><strong>Esta ação não pode ser desfeita!</strong></p>
+                    <p class="mb-0">Todos os dados associados a este contato serão permanentemente excluídos.</p>
+                </div>
+                
+                <form method="post" data-confirm="Esta ação é irreversível. Confirma a exclusão?">
+                    {% csrf_token %}
+                    
+                    <div class="d-flex justify-content-between mt-4">
+                        <a href="{% url 'contacts:detail' contact.id %}" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-left me-1"></i>Cancelar
+                        </a>
+                        <button type="submit" class="btn btn-danger">
+                            <i class="bi bi-trash me-1"></i>Excluir Permanentemente
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

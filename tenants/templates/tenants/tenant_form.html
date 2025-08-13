@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}{% if tenant.id %}Editar {{ tenant.name }}{% else %}Nova Organização{% endif %}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="page-header">
+            <h1>{% if tenant.id %}Editar Organização{% else %}Nova Organização{% endif %}</h1>
+            <p class="text-muted">
+                {% if tenant.id %}
+                    Atualize as informações da sua organização
+                {% else %}
+                    Crie uma nova organização no OficioDigital
+                {% endif %}
+            </p>
+        </div>
+        
+        <div class="card shadow">
+            <div class="card-header bg-white py-3">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-building me-2"></i>
+                    {% if tenant.id %}Editar {{ tenant.name }}{% else %}Informações da Organização{% endif %}
+                </h5>
+            </div>
+            <div class="card-body p-4">
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger">
+                            {% for error in form.non_field_errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                    
+                    <div class="mb-3">
+                        {{ form.name|as_crispy_field }}
+                    </div>
+                    
+                    <div class="mb-4">
+                        {{ form.subdomain|as_crispy_field }}
+                        <div class="form-text">
+                            Este será o endereço para acessar sua organização: 
+                            <strong><span id="subdomain-preview">exemplo</span>.oficiodigital.com.br</strong>
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between">
+                        {% if tenant.id %}
+                            <a href="{% url 'tenants:detail' tenant.slug %}" class="btn btn-outline-secondary">
+                                <i class="bi bi-x-circle me-1"></i>Cancelar
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-save me-1"></i>Salvar Alterações
+                            </button>
+                        {% else %}
+                            <a href="{% url 'tenants:list' %}" class="btn btn-outline-secondary">
+                                <i class="bi bi-x-circle me-1"></i>Cancelar
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-plus-circle me-1"></i>Criar Organização
+                            </button>
+                        {% endif %}
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% block extra_js %}
+<script>
+    // Update subdomain preview as user types
+    document.addEventListener('DOMContentLoaded', function() {
+        const subdomainInput = document.getElementById('id_subdomain');
+        const subdomainPreview = document.getElementById('subdomain-preview');
+        
+        if (subdomainInput && subdomainPreview) {
+            // Initial update
+            subdomainPreview.textContent = subdomainInput.value || 'exemplo';
+            
+            // Update on input
+            subdomainInput.addEventListener('input', function() {
+                subdomainPreview.textContent = this.value || 'exemplo';
+            });
+        }
+    });
+</script>
+{% endblock %}
+{% endblock %}

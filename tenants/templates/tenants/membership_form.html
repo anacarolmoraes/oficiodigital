@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}{% if form.instance.id %}Editar Membro{% else %}Adicionar Membro{% endif %}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="page-header">
+            <h1>
+                {% if form.instance.id %}
+                    Editar Membro
+                {% else %}
+                    Adicionar Membro
+                {% endif %}
+            </h1>
+            <p class="text-muted">
+                {% if form.instance.id %}
+                    Alterar função do membro em {{ tenant.name }}
+                {% else %}
+                    Adicionar novo membro à organização {{ tenant.name }}
+                {% endif %}
+            </p>
+        </div>
+        
+        <div class="card shadow">
+            <div class="card-header bg-white py-3">
+                <h5 class="card-title mb-0">
+                    {% if form.instance.id %}
+                        <i class="bi bi-person-gear me-2"></i>Editar Função
+                    {% else %}
+                        <i class="bi bi-person-plus me-2"></i>Novo Membro
+                    {% endif %}
+                </h5>
+            </div>
+            <div class="card-body p-4">
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger">
+                            {% for error in form.non_field_errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                    
+                    <div class="mb-3">
+                        {{ form.user|as_crispy_field }}
+                    </div>
+                    
+                    <div class="mb-4">
+                        {{ form.role|as_crispy_field }}
+                    </div>
+                    
+                    <div class="d-flex justify-content-between">
+                        <a href="{% url 'tenants:members' tenant.slug %}" class="btn btn-outline-secondary">
+                            <i class="bi bi-x-circle me-1"></i>Cancelar
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            {% if form.instance.id %}
+                                <i class="bi bi-save me-1"></i>Salvar Alterações
+                            {% else %}
+                                <i class="bi bi-person-plus me-1"></i>Adicionar Membro
+                            {% endif %}
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        {% if not form.instance.id %}
+        <div class="card shadow mt-4">
+            <div class="card-header bg-white py-3">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-info-circle me-2"></i>Sobre as Funções
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <h6><span class="badge bg-primary me-2">Proprietário</span></h6>
+                    <p class="text-muted mb-0">Controle total sobre a organização. Pode adicionar/remover membros, alterar configurações e excluir a organização.</p>
+                </div>
+                
+                <div class="mb-3">
+                    <h6><span class="badge bg-success me-2">Administrador</span></h6>
+                    <p class="text-muted mb-0">Pode gerenciar membros e configurações, mas não pode excluir a organização ou alterar a função de outros administradores.</p>
+                </div>
+                
+                <div class="mb-3">
+                    <h6><span class="badge bg-info me-2">Operador</span></h6>
+                    <p class="text-muted mb-0">Pode enviar/receber mensagens, gerenciar contatos e modelos, mas não pode alterar configurações da organização.</p>
+                </div>
+                
+                <div>
+                    <h6><span class="badge bg-secondary me-2">Auditor</span></h6>
+                    <p class="text-muted mb-0">Acesso somente leitura. Pode visualizar mensagens, contatos e relatórios, mas não pode realizar alterações.</p>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

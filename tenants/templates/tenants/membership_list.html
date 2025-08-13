@@ -1,0 +1,130 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Membros de {{ tenant.name }}{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+    <div>
+        <h1>Membros de {{ tenant.name }}</h1>
+        <p class="text-muted">Gerencie os membros da sua organização</p>
+    </div>
+    <div>
+        {% if is_owner_or_admin %}
+            <a href="{% url 'tenants:add_member' tenant.slug %}" class="btn btn-primary">
+                <i class="bi bi-person-plus me-1"></i>Adicionar Membro
+            </a>
+        {% endif %}
+        <a href="{% url 'tenants:detail' tenant.slug %}" class="btn btn-outline-secondary ms-2">
+            <i class="bi bi-building me-1"></i>Voltar para Organização
+        </a>
+    </div>
+</div>
+
+<div class="card shadow">
+    <div class="card-header bg-white py-3">
+        <h5 class="card-title mb-0">
+            <i class="bi bi-people me-2"></i>Lista de Membros
+        </h5>
+    </div>
+    <div class="card-body">
+        {% if memberships %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Nome</th>
+                            <th>Email</th>
+                            <th>Função</th>
+                            <th>Desde</th>
+                            <th class="text-end">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for membership in memberships %}
+                            <tr>
+                                <td>{{ membership.user.get_full_name }}</td>
+                                <td>{{ membership.user.email }}</td>
+                                <td>
+                                    {% if membership.role == 'owner' %}
+                                        <span class="badge bg-primary">{{ membership.get_role_display }}</span>
+                                    {% elif membership.role == 'admin' %}
+                                        <span class="badge bg-success">{{ membership.get_role_display }}</span>
+                                    {% elif membership.role == 'operator' %}
+                                        <span class="badge bg-info">{{ membership.get_role_display }}</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">{{ membership.get_role_display }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ membership.created_at|date:"d/m/Y" }}</td>
+                                <td class="text-end">
+                                    {% if is_owner_or_admin %}
+                                        {% if membership.role != 'owner' %}
+                                            {% if membership.role != 'admin' or request.user == tenant.owner %}
+                                                <a href="{% url 'tenants:update_member' tenant.slug membership.id %}" 
+                                                   class="btn btn-sm btn-outline-primary" title="Editar função">
+                                                    <i class="bi bi-pencil-square"></i>
+                                                </a>
+                                                <a href="{% url 'tenants:delete_member' tenant.slug membership.id %}" 
+                                                   class="btn btn-sm btn-outline-danger" title="Remover membro">
+                                                    <i class="bi bi-person-x"></i>
+                                                </a>
+                                            {% endif %}
+                                        {% endif %}
+                                    {% endif %}
+                                    
+                                    {% if membership.user == request.user and membership.role != 'owner' %}
+                                        <a href="{% url 'tenants:delete_member' tenant.slug membership.id %}" 
+                                           class="btn btn-sm btn-outline-secondary" title="Sair da organização">
+                                            <i class="bi bi-box-arrow-right"></i>
+                                        </a>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="text-center py-4">
+                <i class="bi bi-people-fill text-muted" style="font-size: 3rem;"></i>
+                <h4 class="mt-3">Nenhum membro encontrado</h4>
+                <p class="text-muted">Esta organização não possui membros além de você.</p>
+                {% if is_owner_or_admin %}
+                    <a href="{% url 'tenants:add_member' tenant.slug %}" class="btn btn-primary mt-2">
+                        <i class="bi bi-person-plus me-1"></i>Adicionar Membro
+                    </a>
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+{% if is_owner_or_admin %}
+<div class="card shadow mt-4">
+    <div class="card-header bg-white py-3">
+        <h5 class="card-title mb-0">
+            <i class="bi bi-info-circle me-2"></i>Sobre as Funções
+        </h5>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-6">
+                <h6><span class="badge bg-primary me-2">Proprietário</span></h6>
+                <p class="text-muted mb-3">Controle total sobre a organização. Pode adicionar/remover membros, alterar configurações e excluir a organização.</p>
+                
+                <h6><span class="badge bg-success me-2">Administrador</span></h6>
+                <p class="text-muted">Pode gerenciar membros e configurações, mas não pode excluir a organização ou alterar a função de outros administradores.</p>
+            </div>
+            <div class="col-md-6">
+                <h6><span class="badge bg-info me-2">Operador</span></h6>
+                <p class="text-muted mb-3">Pode enviar/receber mensagens, gerenciar contatos e modelos, mas não pode alterar configurações da organização.</p>
+                
+                <h6><span class="badge bg-secondary me-2">Auditor</span></h6>
+                <p class="text-muted">Acesso somente leitura. Pode visualizar mensagens, contatos e relatórios, mas não pode realizar alterações.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

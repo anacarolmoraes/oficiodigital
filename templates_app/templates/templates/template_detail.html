@@ -1,0 +1,159 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ template.name }}{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+    <div>
+        <h1>{{ template.name }}</h1>
+        <p class="text-muted">Detalhes do modelo de mensagem</p>
+    </div>
+    <div>
+        <div class="btn-group">
+            <a href="{% url 'templates:update' template.id %}" class="btn btn-outline-primary">
+                <i class="bi bi-pencil-square me-1"></i>Editar
+            </a>
+            <a href="{% url 'templates:delete' template.id %}" class="btn btn-outline-danger">
+                <i class="bi bi-trash me-1"></i>Excluir
+            </a>
+        </div>
+        <a href="{% url 'templates:list' %}" class="btn btn-outline-secondary ms-2">
+            <i class="bi bi-arrow-left me-1"></i>Voltar para Lista
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-white py-3">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-file-earmark-text me-2"></i>Informações do Modelo
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-md-4 fw-bold">Nome:</div>
+                    <div class="col-md-8">{{ template.name }}</div>
+                </div>
+                
+                <div class="row mb-3">
+                    <div class="col-md-4 fw-bold">Assunto:</div>
+                    <div class="col-md-8">{{ template.subject }}</div>
+                </div>
+                
+                <div class="row mb-3">
+                    <div class="col-md-4 fw-bold">Organização:</div>
+                    <div class="col-md-8">{{ template.tenant.name }}</div>
+                </div>
+                
+                <div class="row mb-3">
+                    <div class="col-md-4 fw-bold">Criado por:</div>
+                    <div class="col-md-8">{{ template.created_by.get_full_name }}</div>
+                </div>
+                
+                <div class="row mb-3">
+                    <div class="col-md-4 fw-bold">Criado em:</div>
+                    <div class="col-md-8">{{ template.created_at|date:"d/m/Y H:i" }}</div>
+                </div>
+                
+                {% if template.updated_by %}
+                <div class="row mb-3">
+                    <div class="col-md-4 fw-bold">Atualizado por:</div>
+                    <div class="col-md-8">{{ template.updated_by.get_full_name }}</div>
+                </div>
+                {% endif %}
+                
+                <div class="row mb-3">
+                    <div class="col-md-4 fw-bold">Última atualização:</div>
+                    <div class="col-md-8">{{ template.updated_at|date:"d/m/Y H:i" }}</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Template Content -->
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-white py-3">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-chat-text me-2"></i>Conteúdo do Modelo
+                </h5>
+            </div>
+            <div class="card-body">
+                <h6 class="text-muted mb-3">Conteúdo Texto:</h6>
+                <div class="border rounded p-3 bg-light mb-4">
+                    <pre class="mb-0" style="white-space: pre-wrap; font-family: inherit;">{{ template.body_text }}</pre>
+                </div>
+                
+                {% if template.body_html %}
+                <h6 class="text-muted mb-3">Visualização HTML:</h6>
+                <div class="border rounded p-3 mb-4">
+                    {{ template.body_html|safe }}
+                </div>
+                
+                <div class="accordion" id="htmlSourceAccordion">
+                    <div class="accordion-item">
+                        <h2 class="accordion-header" id="htmlSourceHeading">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" 
+                                    data-bs-target="#htmlSourceCollapse" aria-expanded="false" aria-controls="htmlSourceCollapse">
+                                Código HTML
+                            </button>
+                        </h2>
+                        <div id="htmlSourceCollapse" class="accordion-collapse collapse" 
+                             aria-labelledby="htmlSourceHeading" data-bs-parent="#htmlSourceAccordion">
+                            <div class="accordion-body">
+                                <pre class="border rounded p-3 bg-light mb-0" style="white-space: pre-wrap; font-family: monospace;">{{ template.body_html }}</pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white py-3">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-send me-2"></i>Usar Este Modelo
+                </h5>
+            </div>
+            <div class="card-body">
+                <p class="text-muted mb-3">Crie uma nova mensagem usando este modelo como base:</p>
+                
+                <div class="d-grid gap-2">
+                    <a href="{% url 'messaging:send' %}?template={{ template.id }}&channel=email" class="btn btn-outline-primary">
+                        <i class="bi bi-envelope me-1"></i>Criar Email
+                    </a>
+                    <a href="{% url 'messaging:send' %}?template={{ template.id }}&channel=sms" class="btn btn-outline-info">
+                        <i class="bi bi-chat-dots me-1"></i>Criar SMS
+                    </a>
+                    <a href="{% url 'messaging:send' %}?template={{ template.id }}&channel=whatsapp" class="btn btn-outline-success">
+                        <i class="bi bi-whatsapp me-1"></i>Criar WhatsApp
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card shadow-sm mt-4">
+            <div class="card-header bg-white py-3">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-info-circle me-2"></i>Ajuda
+                </h5>
+            </div>
+            <div class="card-body">
+                <h6>Variáveis de Modelo</h6>
+                <p class="text-muted mb-3">Você pode usar as seguintes variáveis em seus modelos:</p>
+                
+                <ul class="mb-0">
+                    <li><code>{nome}</code> - Nome do destinatário</li>
+                    <li><code>{data}</code> - Data atual</li>
+                    <li><code>{empresa}</code> - Nome da sua organização</li>
+                    <li><code>{remetente}</code> - Seu nome</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

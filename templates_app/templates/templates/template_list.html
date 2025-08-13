@@ -1,0 +1,168 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Modelos de Mensagem{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+    <div>
+        <h1>Modelos de Mensagem</h1>
+        <p class="text-muted">Gerencie seus modelos para envio rápido de mensagens</p>
+    </div>
+    <div>
+        <a href="{% url 'templates:create' %}" class="btn btn-primary">
+            <i class="bi bi-file-earmark-plus me-1"></i>Novo Modelo
+        </a>
+    </div>
+</div>
+
+<!-- Search Form -->
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3 align-items-center">
+            <div class="col-md-10">
+                <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-search"></i></span>
+                    <input type="text" name="search" class="form-control" placeholder="Buscar por nome, assunto ou conteúdo..." value="{{ search }}">
+                </div>
+            </div>
+            <div class="col-md-2 d-grid">
+                <button type="submit" class="btn btn-primary">Buscar</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Templates List -->
+{% if templates %}
+    <div class="card shadow">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>Nome</th>
+                            <th>Assunto</th>
+                            <th>Criado por</th>
+                            <th>Data</th>
+                            <th class="text-end">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for template in templates %}
+                            <tr>
+                                <td>
+                                    <a href="{% url 'templates:detail' template.id %}" class="text-decoration-none text-dark">
+                                        {{ template.name }}
+                                    </a>
+                                </td>
+                                <td>{{ template.subject }}</td>
+                                <td>{{ template.created_by.get_full_name }}</td>
+                                <td>{{ template.created_at|date:"d/m/Y" }}</td>
+                                <td class="text-end">
+                                    <a href="{% url 'templates:detail' template.id %}" class="btn btn-sm btn-outline-primary" title="Ver detalhes">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    <a href="{% url 'templates:update' template.id %}" class="btn btn-sm btn-outline-secondary" title="Editar">
+                                        <i class="bi bi-pencil-square"></i>
+                                    </a>
+                                    <a href="{% url 'templates:delete' template.id %}" class="btn btn-sm btn-outline-danger" title="Excluir">
+                                        <i class="bi bi-trash"></i>
+                                    </a>
+                                    <a href="{% url 'messaging:send' %}?template={{ template.id }}" class="btn btn-sm btn-outline-primary" title="Usar modelo">
+                                        <i class="bi bi-send"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Pagination -->
+    {% if is_paginated %}
+        <nav aria-label="Paginação" class="mt-4">
+            <ul class="pagination justify-content-center">
+                {% if page_obj.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page=1{% if search %}&search={{ search }}{% endif %}" aria-label="Primeira">
+                            <span aria-hidden="true">&laquo;&laquo;</span>
+                        </a>
+                    </li>
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if search %}&search={{ search }}{% endif %}" aria-label="Anterior">
+                            <span aria-hidden="true">&laquo;</span>
+                        </a>
+                    </li>
+                {% else %}
+                    <li class="page-item disabled">
+                        <a class="page-link" href="#" tabindex="-1" aria-disabled="true">&laquo;&laquo;</a>
+                    </li>
+                    <li class="page-item disabled">
+                        <a class="page-link" href="#" tabindex="-1" aria-disabled="true">&laquo;</a>
+                    </li>
+                {% endif %}
+                
+                {% for i in paginator.page_range %}
+                    {% if page_obj.number == i %}
+                        <li class="page-item active" aria-current="page">
+                            <span class="page-link">{{ i }}</span>
+                        </li>
+                    {% elif i > page_obj.number|add:'-3' and i < page_obj.number|add:'3' %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ i }}{% if search %}&search={{ search }}{% endif %}">{{ i }}</a>
+                        </li>
+                    {% endif %}
+                {% endfor %}
+                
+                {% if page_obj.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if search %}&search={{ search }}{% endif %}" aria-label="Próxima">
+                            <span aria-hidden="true">&raquo;</span>
+                        </a>
+                    </li>
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ paginator.num_pages }}{% if search %}&search={{ search }}{% endif %}" aria-label="Última">
+                            <span aria-hidden="true">&raquo;&raquo;</span>
+                        </a>
+                    </li>
+                {% else %}
+                    <li class="page-item disabled">
+                        <a class="page-link" href="#" tabindex="-1" aria-disabled="true">&raquo;</a>
+                    </li>
+                    <li class="page-item disabled">
+                        <a class="page-link" href="#" tabindex="-1" aria-disabled="true">&raquo;&raquo;</a>
+                    </li>
+                {% endif %}
+            </ul>
+        </nav>
+    {% endif %}
+{% else %}
+    <div class="card shadow">
+        <div class="card-body text-center py-5">
+            <i class="bi bi-file-earmark-text text-muted" style="font-size: 3rem;"></i>
+            <h4 class="mt-3">Nenhum modelo encontrado</h4>
+            <p class="text-muted">
+                {% if search %}
+                    Nenhum modelo corresponde aos critérios de busca.
+                {% else %}
+                    Você ainda não possui modelos de mensagem cadastrados.
+                {% endif %}
+            </p>
+            <div class="mt-3">
+                {% if search %}
+                    <a href="{% url 'templates:list' %}" class="btn btn-outline-secondary me-2">
+                        <i class="bi bi-arrow-repeat me-1"></i>Limpar Busca
+                    </a>
+                {% endif %}
+                <a href="{% url 'templates:create' %}" class="btn btn-primary">
+                    <i class="bi bi-file-earmark-plus me-1"></i>Novo Modelo
+                </a>
+            </div>
+        </div>
+    </div>
+{% endif %}
+
+{% endblock %}

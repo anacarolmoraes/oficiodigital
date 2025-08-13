@@ -1,0 +1,506 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Dashboard</h1>
+    <p class="text-muted">Visualize estatísticas e métricas de desempenho</p>
+</div>
+
+<!-- Key Metrics Cards -->
+<div class="row mb-4">
+    <div class="col-md-3 col-sm-6 mb-3">
+        <div class="card shadow-sm h-100">
+            <div class="card-body text-center">
+                <h3 class="display-4 text-primary">{{ message_status_counts.total }}</h3>
+                <p class="text-muted mb-0">Total de Mensagens</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 col-sm-6 mb-3">
+        <div class="card shadow-sm h-100">
+            <div class="card-body text-center">
+                <h3 class="display-4 text-success">{{ message_status_counts.delivered }}</h3>
+                <p class="text-muted mb-0">Mensagens Entregues</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 col-sm-6 mb-3">
+        <div class="card shadow-sm h-100">
+            <div class="card-body text-center">
+                <h3 class="display-4 text-info">{{ message_status_counts.read }}</h3>
+                <p class="text-muted mb-0">Mensagens Lidas</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 col-sm-6 mb-3">
+        <div class="card shadow-sm h-100">
+            <div class="card-body text-center">
+                <h3 class="display-4 text-danger">{{ message_status_counts.failed }}</h3>
+                <p class="text-muted mb-0">Mensagens Falhas</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Row -->
+<div class="row mb-4">
+    <!-- Message Status Distribution -->
+    <div class="col-md-6 mb-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white py-3">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-pie-chart me-2"></i>Distribuição por Status
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between mb-1">
+                        <span>Enviadas ({{ message_status_counts.sent }})</span>
+                        <span>100%</span>
+                    </div>
+                    <div class="progress">
+                        <div class="progress-bar bg-primary" role="progressbar" style="width: 100%" 
+                             aria-valuenow="100" aria-valuemin="0" aria-valuemax="100"></div>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between mb-1">
+                        <span>Entregues ({{ message_status_counts.delivered }})</span>
+                        <span>{{ message_status_counts.delivered|floatformat:1 }}%</span>
+                    </div>
+                    <div class="progress">
+                        <div class="progress-bar bg-success" role="progressbar" 
+                             style="width: {% widthratio message_status_counts.delivered message_status_counts.sent 100 %}%" 
+                             aria-valuenow="{% widthratio message_status_counts.delivered message_status_counts.sent 100 %}" 
+                             aria-valuemin="0" aria-valuemax="100"></div>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between mb-1">
+                        <span>Lidas ({{ message_status_counts.read }})</span>
+                        <span>{{ message_status_counts.read|floatformat:1 }}%</span>
+                    </div>
+                    <div class="progress">
+                        <div class="progress-bar bg-info" role="progressbar" 
+                             style="width: {% widthratio message_status_counts.read message_status_counts.sent 100 %}%" 
+                             aria-valuenow="{% widthratio message_status_counts.read message_status_counts.sent 100 %}" 
+                             aria-valuemin="0" aria-valuemax="100"></div>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between mb-1">
+                        <span>Falhas ({{ message_status_counts.failed }})</span>
+                        <span>{{ message_status_counts.failed|floatformat:1 }}%</span>
+                    </div>
+                    <div class="progress">
+                        <div class="progress-bar bg-danger" role="progressbar" 
+                             style="width: {% widthratio message_status_counts.failed message_status_counts.sent 100 %}%" 
+                             aria-valuenow="{% widthratio message_status_counts.failed message_status_counts.sent 100 %}" 
+                             aria-valuemin="0" aria-valuemax="100"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Channel Distribution -->
+    <div class="col-md-6 mb-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white py-3">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-bar-chart me-2"></i>Distribuição por Canal
+                </h5>
+            </div>
+            <div class="card-body">
+                {% with total_messages=channel_distribution.email|add:channel_distribution.sms|add:channel_distribution.whatsapp %}
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between mb-1">
+                        <span>Email ({{ channel_distribution.email }})</span>
+                        <span>{% widthratio channel_distribution.email total_messages 100 %}%</span>
+                    </div>
+                    <div class="progress">
+                        <div class="progress-bar bg-primary" role="progressbar" 
+                             style="width: {% widthratio channel_distribution.email total_messages 100 %}%" 
+                             aria-valuenow="{% widthratio channel_distribution.email total_messages 100 %}" 
+                             aria-valuemin="0" aria-valuemax="100"></div>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between mb-1">
+                        <span>SMS ({{ channel_distribution.sms }})</span>
+                        <span>{% widthratio channel_distribution.sms total_messages 100 %}%</span>
+                    </div>
+                    <div class="progress">
+                        <div class="progress-bar bg-info" role="progressbar" 
+                             style="width: {% widthratio channel_distribution.sms total_messages 100 %}%" 
+                             aria-valuenow="{% widthratio channel_distribution.sms total_messages 100 %}" 
+                             aria-valuemin="0" aria-valuemax="100"></div>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between mb-1">
+                        <span>WhatsApp ({{ channel_distribution.whatsapp }})</span>
+                        <span>{% widthratio channel_distribution.whatsapp total_messages 100 %}%</span>
+                    </div>
+                    <div class="progress">
+                        <div class="progress-bar bg-success" role="progressbar" 
+                             style="width: {% widthratio channel_distribution.whatsapp total_messages 100 %}%" 
+                             aria-valuenow="{% widthratio channel_distribution.whatsapp total_messages 100 %}" 
+                             aria-valuemin="0" aria-valuemax="100"></div>
+                    </div>
+                </div>
+                {% endwith %}
+                
+                <div class="text-center mt-4">
+                    <div class="row">
+                        <div class="col-4">
+                            <div class="d-flex flex-column align-items-center">
+                                <div class="rounded-circle bg-primary d-flex align-items-center justify-content-center" 
+                                     style="width: 60px; height: 60px;">
+                                    <i class="bi bi-envelope-fill text-white fs-4"></i>
+                                </div>
+                                <p class="mt-2 mb-0">Email</p>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="d-flex flex-column align-items-center">
+                                <div class="rounded-circle bg-info d-flex align-items-center justify-content-center" 
+                                     style="width: 60px; height: 60px;">
+                                    <i class="bi bi-chat-dots-fill text-white fs-4"></i>
+                                </div>
+                                <p class="mt-2 mb-0">SMS</p>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="d-flex flex-column align-items-center">
+                                <div class="rounded-circle bg-success d-flex align-items-center justify-content-center" 
+                                     style="width: 60px; height: 60px;">
+                                    <i class="bi bi-whatsapp text-white fs-4"></i>
+                                </div>
+                                <p class="mt-2 mb-0">WhatsApp</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Daily Messages Table -->
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white py-3">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-calendar3 me-2"></i>Mensagens por Dia (Últimos 7 dias)
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                {% for day in daily_messages %}
+                                    <th class="text-center">{{ day.date }}</th>
+                                {% endfor %}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                {% for day in daily_messages %}
+                                    <td class="text-center">
+                                        <h4>{{ day.count }}</h4>
+                                        <div class="progress" style="height: 5px;">
+                                            <div class="progress-bar bg-primary" role="progressbar" 
+                                                 style="width: {% widthratio day.count 25 100 %}%" 
+                                                 aria-valuenow="{{ day.count }}" 
+                                                 aria-valuemin="0" aria-valuemax="25"></div>
+                                        </div>
+                                    </td>
+                                {% endfor %}
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Delivery Performance and Hourly Distribution -->
+<div class="row mb-4">
+    <!-- Delivery Performance -->
+    <div class="col-md-6 mb-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white py-3">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-speedometer2 me-2"></i>Desempenho de Entrega
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <div class="card bg-light border-0">
+                            <div class="card-body text-center">
+                                <h3 class="text-primary">{{ delivery_performance.avg_delivery_time }}</h3>
+                                <p class="text-muted mb-0">Tempo Médio de Entrega</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <div class="card bg-light border-0">
+                            <div class="card-body text-center">
+                                <h3 class="text-success">{{ delivery_performance.delivery_success_rate }}</h3>
+                                <p class="text-muted mb-0">Taxa de Sucesso</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <div class="card bg-light border-0">
+                            <div class="card-body text-center">
+                                <h3 class="text-info">{{ delivery_performance.read_rate }}</h3>
+                                <p class="text-muted mb-0">Taxa de Leitura</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <div class="card bg-light border-0">
+                            <div class="card-body text-center">
+                                <h3 class="text-danger">{{ delivery_performance.failure_rate }}</h3>
+                                <p class="text-muted mb-0">Taxa de Falha</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Hourly Distribution -->
+    <div class="col-md-6 mb-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white py-3">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-clock me-2"></i>Distribuição por Hora (Hoje)
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    {% for hour in hourly_messages %}
+                        {% if hour.count > 0 %}
+                            <div class="col-md-3 col-4 mb-3">
+                                <div class="text-center">
+                                    <div class="mb-2">{{ hour.hour }}</div>
+                                    <div class="progress" style="height: 50px;">
+                                        <div class="progress-bar bg-primary" role="progressbar" 
+                                             style="width: 100%" 
+                                             aria-valuenow="{{ hour.count }}" 
+                                             aria-valuemin="0" aria-valuemax="8">
+                                            <span>{{ hour.count }}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+                
+                {% if not hourly_messages|dictsort:"count"|last|get:"count" %}
+                    <div class="text-center py-4 text-muted">
+                        <i class="bi bi-clock-history fs-1 mb-2"></i>
+                        <p>Nenhuma mensagem enviada hoje.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Top Contacts and Templates -->
+<div class="row mb-4">
+    <!-- Top Contacts -->
+    <div class="col-md-6 mb-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white py-3">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-person-lines-fill me-2"></i>Contatos Mais Frequentes
+                </h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>Nome</th>
+                                <th>Email</th>
+                                <th class="text-end">Mensagens</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for contact in top_contacts %}
+                                <tr>
+                                    <td>{{ contact.name }}</td>
+                                    <td>{{ contact.email }}</td>
+                                    <td class="text-end">
+                                        <span class="badge bg-primary rounded-pill">{{ contact.count }}</span>
+                                    </td>
+                                </tr>
+                            {% empty %}
+                                <tr>
+                                    <td colspan="3" class="text-center py-3">
+                                        <p class="text-muted mb-0">Nenhum contato encontrado.</p>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Top Templates -->
+    <div class="col-md-6 mb-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white py-3">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-file-earmark-text me-2"></i>Modelos Mais Utilizados
+                </h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>Nome</th>
+                                <th class="text-end">Utilizações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for template in top_templates %}
+                                <tr>
+                                    <td>{{ template.name }}</td>
+                                    <td class="text-end">
+                                        <span class="badge bg-primary rounded-pill">{{ template.count }}</span>
+                                    </td>
+                                </tr>
+                            {% empty %}
+                                <tr>
+                                    <td colspan="2" class="text-center py-3">
+                                        <p class="text-muted mb-0">Nenhum modelo encontrado.</p>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Monthly Trends -->
+<div class="card shadow-sm mb-4">
+    <div class="card-header bg-white py-3">
+        <h5 class="card-title mb-0">
+            <i class="bi bi-graph-up me-2"></i>Tendências Mensais
+        </h5>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Mês</th>
+                        <th>Email</th>
+                        <th>SMS</th>
+                        <th>WhatsApp</th>
+                        <th>Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for month in monthly_trends %}
+                        <tr>
+                            <td>{{ month.month }}</td>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <div style="width: 50px;">{{ month.email }}</div>
+                                    <div class="progress flex-grow-1" style="height: 8px;">
+                                        <div class="progress-bar bg-primary" role="progressbar" 
+                                             style="width: {% widthratio month.email 100 100 %}%" 
+                                             aria-valuenow="{{ month.email }}" 
+                                             aria-valuemin="0" aria-valuemax="100"></div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <div style="width: 50px;">{{ month.sms }}</div>
+                                    <div class="progress flex-grow-1" style="height: 8px;">
+                                        <div class="progress-bar bg-info" role="progressbar" 
+                                             style="width: {% widthratio month.sms 50 100 %}%" 
+                                             aria-valuenow="{{ month.sms }}" 
+                                             aria-valuemin="0" aria-valuemax="50"></div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <div style="width: 50px;">{{ month.whatsapp }}</div>
+                                    <div class="progress flex-grow-1" style="height: 8px;">
+                                        <div class="progress-bar bg-success" role="progressbar" 
+                                             style="width: {% widthratio month.whatsapp 25 100 %}%" 
+                                             aria-valuenow="{{ month.whatsapp }}" 
+                                             aria-valuemin="0" aria-valuemax="25"></div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <strong>{{ month.email|add:month.sms|add:month.whatsapp }}</strong>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Export Options -->
+<div class="card shadow-sm mb-4">
+    <div class="card-header bg-white py-3">
+        <h5 class="card-title mb-0">
+            <i class="bi bi-download me-2"></i>Exportar Relatórios
+        </h5>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-4 mb-3">
+                <div class="d-grid">
+                    <button class="btn btn-outline-primary disabled">
+                        <i class="bi bi-file-earmark-excel me-2"></i>Exportar para Excel
+                    </button>
+                </div>
+            </div>
+            <div class="col-md-4 mb-3">
+                <div class="d-grid">
+                    <button class="btn btn-outline-danger disabled">
+                        <i class="bi bi-file-earmark-pdf me-2"></i>Exportar para PDF
+                    </button>
+                </div>
+            </div>
+            <div class="col-md-4 mb-3">
+                <div class="d-grid">
+                    <button class="btn btn-outline-secondary disabled">
+                        <i class="bi bi-file-earmark-text me-2"></i>Exportar para CSV
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

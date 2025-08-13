@@ -1,0 +1,341 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ message.subject }}{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+    <div>
+        <h1>{{ message.subject }}</h1>
+        <p class="text-muted">Detalhes da mensagem</p>
+    </div>
+    <div>
+        <a href="{% url 'messaging:inbox' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i>Voltar para Caixa de Entrada
+        </a>
+    </div>
+</div>
+
+<!-- Message Info -->
+<div class="row mb-4">
+    <div class="col-md-8">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white py-3">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-info-circle me-2"></i>Informações da Mensagem
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-md-4 fw-bold">Destinatário:</div>
+                    <div class="col-md-8">
+                        {% if message.to_email %}
+                            <i class="bi bi-envelope-fill me-1 text-muted small"></i>{{ message.to_email }}
+                        {% elif message.to_phone %}
+                            <i class="bi bi-phone-fill me-1 text-muted small"></i>{{ message.to_phone }}
+                        {% else %}
+                            <span class="text-muted">Não especificado</span>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-4 fw-bold">Canal:</div>
+                    <div class="col-md-8">
+                        {% if message.channel == 'email' %}
+                            <span class="badge bg-primary">Email</span>
+                        {% elif message.channel == 'sms' %}
+                            <span class="badge bg-info">SMS</span>
+                        {% elif message.channel == 'whatsapp' %}
+                            <span class="badge bg-success">WhatsApp</span>
+                        {% else %}
+                            <span class="badge bg-secondary">{{ message.get_channel_display }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-4 fw-bold">Status:</div>
+                    <div class="col-md-8">
+                        {% if message.status == 'draft' %}
+                            <span class="badge bg-secondary">Rascunho</span>
+                        {% elif message.status == 'queued' %}
+                            <span class="badge bg-warning text-dark">Na fila</span>
+                        {% elif message.status == 'sent' %}
+                            <span class="badge bg-primary">Enviado</span>
+                        {% elif message.status == 'delivered' %}
+                            <span class="badge bg-success">Entregue</span>
+                        {% elif message.status == 'read' %}
+                            <span class="badge bg-info">Lido</span>
+                        {% elif message.status == 'failed' %}
+                            <span class="badge bg-danger">Falhou</span>
+                        {% else %}
+                            <span class="badge bg-secondary">{{ message.get_status_display }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-4 fw-bold">Remetente:</div>
+                    <div class="col-md-8">{{ message.sender.get_full_name }}</div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-4 fw-bold">Organização:</div>
+                    <div class="col-md-8">{{ message.tenant.name }}</div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-4 fw-bold">Criado em:</div>
+                    <div class="col-md-8">{{ message.created_at|date:"d/m/Y H:i:s" }}</div>
+                </div>
+                {% if message.sent_at %}
+                <div class="row mb-3">
+                    <div class="col-md-4 fw-bold">Enviado em:</div>
+                    <div class="col-md-8">{{ message.sent_at|date:"d/m/Y H:i:s" }}</div>
+                </div>
+                {% endif %}
+                {% if message.delivered_at %}
+                <div class="row mb-3">
+                    <div class="col-md-4 fw-bold">Entregue em:</div>
+                    <div class="col-md-8">{{ message.delivered_at|date:"d/m/Y H:i:s" }}</div>
+                </div>
+                {% endif %}
+                {% if message.read_at %}
+                <div class="row mb-3">
+                    <div class="col-md-4 fw-bold">Lido em:</div>
+                    <div class="col-md-8">{{ message.read_at|date:"d/m/Y H:i:s" }}</div>
+                </div>
+                {% endif %}
+                {% if message.content_hash %}
+                <div class="row mb-3">
+                    <div class="col-md-4 fw-bold">Hash do conteúdo:</div>
+                    <div class="col-md-8">
+                        <code class="small">{{ message.content_hash }}</code>
+                    </div>
+                </div>
+                {% endif %}
+                {% if message.tags.exists %}
+                <div class="row">
+                    <div class="col-md-4 fw-bold">Tags:</div>
+                    <div class="col-md-8">
+                        {% for tag in message.tags.all %}
+                            <span class="badge rounded-pill" style="background-color: {{ tag.color }}">{{ tag.name }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+            {% if message.receipt_pdf %}
+            <div class="card-footer bg-white">
+                <a href="{{ message.receipt_pdf.url }}" class="btn btn-outline-primary" target="_blank">
+                    <i class="bi bi-file-earmark-pdf me-1"></i>Baixar Comprovante
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white py-3">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-gear me-2"></i>Ações
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    {% if not message.receipt_pdf %}
+                        <button class="btn btn-outline-primary" disabled>
+                            <i class="bi bi-file-earmark-pdf me-1"></i>Gerar Comprovante
+                        </button>
+                    {% endif %}
+                    <a href="{% url 'messaging:send' %}?channel={{ message.channel }}" class="btn btn-outline-secondary">
+                        <i class="bi bi-reply me-1"></i>Enviar Nova Mensagem
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Message Content -->
+<div class="card shadow-sm mb-4">
+    <div class="card-header bg-white py-3">
+        <h5 class="card-title mb-0">
+            <i class="bi bi-chat-text me-2"></i>Conteúdo da Mensagem
+        </h5>
+    </div>
+    <div class="card-body">
+        {% if message.body_html %}
+            <div class="mb-4">
+                <h6 class="text-muted mb-3">Conteúdo HTML:</h6>
+                <div class="border rounded p-3 bg-light">
+                    {{ message.body_html|safe }}
+                </div>
+            </div>
+        {% endif %}
+        
+        <h6 class="text-muted mb-3">Conteúdo Texto:</h6>
+        <div class="border rounded p-3 bg-light">
+            <pre class="mb-0" style="white-space: pre-wrap; font-family: inherit;">{{ message.body_text }}</pre>
+        </div>
+    </div>
+</div>
+
+<!-- Attachments -->
+{% if attachments %}
+<div class="card shadow-sm mb-4">
+    <div class="card-header bg-white py-3">
+        <h5 class="card-title mb-0">
+            <i class="bi bi-paperclip me-2"></i>Anexos
+        </h5>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Nome do Arquivo</th>
+                        <th>Tipo</th>
+                        <th>Tamanho</th>
+                        <th class="text-end">Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for attachment in attachments %}
+                        <tr>
+                            <td>{{ attachment.filename }}</td>
+                            <td>{{ attachment.content_type }}</td>
+                            <td>
+                                {% if attachment.size < 1024 %}
+                                    {{ attachment.size }} bytes
+                                {% elif attachment.size < 1048576 %}
+                                    {{ attachment.size|divisibleby:1024|floatformat:1 }} KB
+                                {% else %}
+                                    {{ attachment.size|divisibleby:1048576|floatformat:1 }} MB
+                                {% endif %}
+                            </td>
+                            <td class="text-end">
+                                <a href="{{ attachment.file.url }}" class="btn btn-sm btn-outline-primary" target="_blank">
+                                    <i class="bi bi-download"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Status Events Timeline -->
+<div class="card shadow-sm">
+    <div class="card-header bg-white py-3">
+        <h5 class="card-title mb-0">
+            <i class="bi bi-clock-history me-2"></i>Histórico de Status
+        </h5>
+    </div>
+    <div class="card-body">
+        {% if status_events %}
+            <div class="timeline">
+                {% for event in status_events %}
+                    <div class="timeline-item">
+                        <div class="timeline-marker">
+                            {% if event.event_type == 'queued' %}
+                                <i class="bi bi-hourglass text-warning"></i>
+                            {% elif event.event_type == 'sent' %}
+                                <i class="bi bi-send-check text-primary"></i>
+                            {% elif event.event_type == 'delivered' %}
+                                <i class="bi bi-check2-circle text-success"></i>
+                            {% elif event.event_type == 'read' %}
+                                <i class="bi bi-eye text-info"></i>
+                            {% elif event.event_type == 'failed' %}
+                                <i class="bi bi-exclamation-triangle text-danger"></i>
+                            {% elif event.event_type == 'bounced' %}
+                                <i class="bi bi-arrow-return-left text-danger"></i>
+                            {% elif event.event_type == 'complained' %}
+                                <i class="bi bi-emoji-frown text-danger"></i>
+                            {% elif event.event_type == 'opened' %}
+                                <i class="bi bi-envelope-open text-info"></i>
+                            {% elif event.event_type == 'clicked' %}
+                                <i class="bi bi-mouse text-info"></i>
+                            {% else %}
+                                <i class="bi bi-circle"></i>
+                            {% endif %}
+                        </div>
+                        <div class="timeline-content">
+                            <div class="d-flex justify-content-between">
+                                <h6 class="mb-1">{{ event.get_event_type_display }}</h6>
+                                <small class="text-muted">{{ event.created_at|date:"d/m/Y H:i:s" }}</small>
+                            </div>
+                            {% if event.payload %}
+                                <div class="small text-muted">
+                                    {% for key, value in event.payload.items %}
+                                        {% if key != 'simulated' %}
+                                            <div>{{ key }}: {{ value }}</div>
+                                        {% endif %}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="text-center text-muted">Nenhum evento de status registrado.</p>
+        {% endif %}
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Timeline styling */
+    .timeline {
+        position: relative;
+        padding-left: 30px;
+    }
+    
+    .timeline:before {
+        content: '';
+        position: absolute;
+        left: 9px;
+        top: 0;
+        height: 100%;
+        width: 2px;
+        background-color: var(--gray-300);
+    }
+    
+    .timeline-item {
+        position: relative;
+        margin-bottom: 1.5rem;
+    }
+    
+    .timeline-item:last-child {
+        margin-bottom: 0;
+    }
+    
+    .timeline-marker {
+        position: absolute;
+        left: -30px;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background-color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 2px solid var(--gray-300);
+        z-index: 1;
+    }
+    
+    .timeline-marker i {
+        font-size: 0.875rem;
+    }
+    
+    .timeline-content {
+        background-color: var(--gray-100);
+        padding: 0.75rem 1rem;
+        border-radius: 0.375rem;
+        border: 1px solid var(--gray-300);
+    }
+</style>
+{% endblock %}
