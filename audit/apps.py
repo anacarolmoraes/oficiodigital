@@ -2,10 +2,10 @@ from django.apps import AppConfig
 
 
 class AuditConfig(AppConfig):
-    default_auto_field = 'django.db.models.BigAutoField'
-    name = 'audit'
-    verbose_name = 'Auditoria'
-    
+    default_auto_field = "django.db.models.BigAutoField"
+    name = "audit"
+    verbose_name = "Auditoria"
+
     def ready(self):
         """
         Perform initialization tasks when the app is ready.
